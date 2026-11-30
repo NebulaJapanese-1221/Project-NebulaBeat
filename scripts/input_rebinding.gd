@@ -18,21 +18,24 @@ extends MenuBase
 
 const SETTINGS_MENU_PATH: String = "res://scenes/settings_menu.tscn"
 
-# Input actions that can be rebound, with their display names
+# Input actions that can be rebound. Defaults are pulled from InputActions so the
+# menu and the live InputMap never drift apart (keyboard + gamepad).
 const REBINDABLE_ACTIONS: Array[Dictionary] = [
-	{"action": "ui_up", "name": "ui_up", "default_events": [InputEventKey.new().with_key(KEY_UP), InputEventKey.new().with_key(KEY_W)]},
-	{"action": "ui_down", "name": "ui_down", "default_events": [InputEventKey.new().with_key(KEY_DOWN), InputEventKey.new().with_key(KEY_S)]},
-	{"action": "ui_left", "name": "ui_left", "default_events": [InputEventKey.new().with_key(KEY_LEFT), InputEventKey.new().with_key(KEY_A)]},
-	{"action": "ui_right", "name": "ui_right", "default_events": [InputEventKey.new().with_key(KEY_RIGHT), InputEventKey.new().with_key(KEY_D)]},
-	{"action": "ui_accept", "name": "ui_accept", "default_events": [InputEventKey.new().with_key(KEY_ENTER), InputEventKey.new().with_key(KEY_KP_ENTER), InputEventKey.new().with_key(KEY_SPACE)]},
-	{"action": "ui_cancel", "name": "ui_cancel", "default_events": [InputEventKey.new().with_key(KEY_ESCAPE), InputEventKey.new().with_key(KEY_BACKSPACE)]},
-	{"action": "ui_focus_next", "name": "ui_focus_next", "default_events": [InputEventKey.new().with_key(KEY_TAB)]},
-	{"action": "ui_focus_prev", "name": "ui_focus_prev", "default_events": [InputEventKey.new().with_key(KEY_TAB).with_shift(true)]},
-	{"action": "ui_page_up", "name": "ui_page_up", "default_events": [InputEventKey.new().with_key(KEY_PAGE_UP)]},
-	{"action": "ui_page_down", "name": "ui_page_down", "default_events": [InputEventKey.new().with_key(KEY_PAGE_DOWN)]},
-	{"action": "ui_home", "name": "ui_home", "default_events": [InputEventKey.new().with_key(KEY_HOME)]},
-	{"action": "ui_end", "name": "ui_end", "default_events": [InputEventKey.new().with_key(KEY_END)]},
-	{"action": "ui_select", "name": "ui_select", "default_events": [InputEventKey.new().with_key(KEY_SPACE)]},
+	{"action": "ui_up", "name": "ui_up"},
+	{"action": "ui_down", "name": "ui_down"},
+	{"action": "ui_left", "name": "ui_left"},
+	{"action": "ui_right", "name": "ui_right"},
+	{"action": "ui_accept", "name": "ui_accept"},
+	{"action": "ui_cancel", "name": "ui_cancel"},
+	{"action": "ui_focus_next", "name": "ui_focus_next"},
+	{"action": "ui_focus_prev", "name": "ui_focus_prev"},
+	{"action": "ui_page_up", "name": "ui_page_up"},
+	{"action": "ui_page_down", "name": "ui_page_down"},
+	{"action": "ui_home", "name": "ui_home"},
+	{"action": "ui_end", "name": "ui_end"},
+	{"action": "ui_select", "name": "ui_select"},
+	{"action": "slice", "name": "action_slice"},
+	{"action": "pause", "name": "action_pause"},
 ]
 
 var _rebind_rows: Array[Dictionary] = []
@@ -50,6 +53,7 @@ var _listen_timer: float = 0.0
 
 
 func _ready() -> void:
+	InputActions.ensure_gameplay_actions()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_apply_localized_text()
 	_build_rebind_ui()
@@ -127,7 +131,7 @@ func _build_rebind_ui() -> void:
 			"key_display": key_display,
 			"rebind_btn": rebind_btn,
 			"reset_btn": reset_btn,
-			"default_events": action_info["default_events"]
+			"default_events": InputActions.default_events(action_name)
 		})
 	
 	_update_key_displays()
@@ -228,12 +232,6 @@ func _reset_to_defaults() -> void:
 func _process(delta: float) -> void:
 	if _waiting_for_input:
 		_listen_timer -= delta
-		if _listen_timer <= 0.0:
-			# Check for any input
-			var events: Array[InputEvent] = Input.get_joypad_events()
-		if _listen_timer < 0.0:
-			# After initial delay, accept any input
-			pass
 
 
 func _unhandled_input(event: InputEvent) -> void:

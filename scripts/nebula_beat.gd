@@ -154,6 +154,7 @@ var _replay_record_frames: Array[ReplayFrame] = []
 
 
 func _ready() -> void:
+	InputActions.ensure_gameplay_actions()
 	Localization.apply_saved_locale()
 	_level_data = LevelState.get_level_data()
 	_target_notes = int(_level_data.get("target_notes", 12))
@@ -349,7 +350,7 @@ func _update_feedback(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"ui_cancel"):
+	if event.is_action_pressed(&"pause"):
 		if _level_complete or _game_over:
 			ScreenTransition.transition_to(LEVELS_MENU_PATH)
 		else:
@@ -360,7 +361,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton:
 		var mouse_button: InputEventMouseButton = event
-		if mouse_button.button_index != MOUSE_BUTTON_LEFT:
+		if not mouse_button.is_action(&"slice"):
 			return
 		if mouse_button.pressed:
 			if _game_over:
@@ -404,7 +405,7 @@ func _input(event: InputEvent) -> void:
 			_handle_drag(_gamepad_cursor)
 	elif event is InputEventJoypadButton and not _game_over and not _level_complete:
 		var joy_button: InputEventJoypadButton = event
-		if joy_button.button_index in [0, 7]:
+		if joy_button.is_action(&"slice"):
 			if joy_button.pressed and not _gamepad_dragging:
 				_gamepad_dragging = true
 				_drag_stroke_id += 1

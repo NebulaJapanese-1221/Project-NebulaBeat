@@ -2,7 +2,7 @@
 
 A development log for **Project NebulaBeat**, a fast-paced rhythm-action game where players defend a spinning energy core by dragging to slice incoming explosive notes before they collide with it.
 
-Built with the [Godot Engine](https://godotengine.org/) 4.x. Current version: **v0.0.1 Development Build 3**.
+Built with the [Godot Engine](https://godotengine.org/) 4.x. Current version: **v0.0.1 Development Build 4**.
 
 ---
 
@@ -13,7 +13,7 @@ Built with the [Godot Engine](https://godotengine.org/) 4.x. Current version: **
 | Development Build 1 | `0.0.1-Dev1` | 2026-10-21 | Initial development build |
 | Development Build 2 | `0.0.1-Dev2` | 2026-10-28 | Replay gallery, Music bus, levels 8–10, unlock progression |
 | Development Build 3 | `0.0.1-dev3` | 2026-11-23 | Input rebinding, calibration screen, HDR bloom lighting |
-| _Unreleased_ | `main` (post-dev3) | — | Menu base cleanup |
+| Development Build 4 | `0.0.1-dev4` | 2026-11-30 | Rebinding wired into gameplay, gamepad defaults, calibration UX, SFX, cleanup |
 
 Each build ships Windows (`Project.NebulaBeat.exe`) and Linux (`Project.NebulaBeat.x86_64`) binaries as GitHub release assets.
 
@@ -56,18 +56,29 @@ The first playable development build of Project NebulaBeat.
 
 ---
 
-## Unreleased (post-dev3, `main`)
+## Development Build 4 — `0.0.1-dev4`
 
-- **Menu base cleanup** — Added the missing `pass` to the empty `_apply_localized_text()` stub in `scripts/menu_base.gd` so the `MenuBase` class parses cleanly.
-- Fixed pre-existing script errors in `nebula_beat.gd` (`append_back` → `append`, SFX node typing to `AudioStreamPlayer2D`).
+**Released:** 2026-11-30
+
+This build finishes wiring the features that shipped in dev3 and clears the remaining rough edges.
+
+- **Rebinding now affects gameplay** — Added `slice` and `pause` gameplay actions to the InputMap (via a new `scripts/input_actions.gd` `InputActions` helper) and switched `nebula_beat.gd` to read them with `is_action`/`is_action_pressed` instead of hard-coded mouse/keyboard checks. Rebinding a key now changes in-game slicing and pausing, not just menu navigation.
+- **Gamepad defaults everywhere** — `InputActions` is the single source of truth for default bindings and now includes gamepad (D-pad, left stick, A/B, shoulder) defaults for every `ui_*` action, so "reset to defaults" no longer strips controller navigation.
+- **Input rebinding cleanup** — Removed the dead `_process` body (unused `Input.get_joypad_events()` local and empty branches); the rebind flow runs entirely through `_unhandled_input`.
+- **Calibration UX** — The calibration screen now shows the currently saved offset on the idle screen and switches the start button to **RECALIBRATE** when an offset already exists.
+- **SFX wired up** — Assigned streams to the previously silent `SfxSlice` (scratch), `SfxHit` (confirmation), and `SfxMiss` (error) `AudioStreamPlayer2D` nodes.
+- **Zero-warning load** — Fixed the invalid `uid://splash_script` reference in `splash_screen.tscn` (now uses the real script UID), so the project loads with no UID warnings.
+- **Menu base fix** — Added the missing `pass` to the empty `_apply_localized_text()` stub in `scripts/menu_base.gd`, and fixed pre-existing `nebula_beat.gd` errors (`append_back` → `append`, SFX node typing).
+- **Version bump** — Version string raised to `v0.0.1 Development Build 4`.
 
 ---
 
 ## Looking Ahead
 
-- Wire the calibration offset and rebinding settings fully into the gameplay input path.
-- Continue expanding the level roster and replay features.
-- Address the remaining `splash_screen.tscn` UID warning.
+- Local/global online leaderboards (still a placeholder).
+- Expand the level roster and replay features.
+- Consider a dedicated "boss" endurance chart.
+- Further gamepad polish (e.g., rebinding `pause` consistently across the pause overlay).
 
 ---
 

@@ -64,13 +64,34 @@ func _update_ui() -> void:
 		_status_label.text = "%s %d/%d" % [Localization.text("calibration_taps"), _taps_recorded, TAP_COUNT_TARGET]
 	else:
 		_status_label.text = Localization.text("calibration_done")
-	if _offset_label != null and _state == "finished" and _tap_errors.size() > 0:
-		var avg_ms: int = int(roundi(_average_error() * 1000.0))
-		_offset_label.text = "%s: %+d ms" % [Localization.text("calibration_offset"), avg_ms]
-	else:
-		_offset_label.text = ""
+	if _offset_label != null:
+		if _state == "finished" and _tap_errors.size() > 0:
+			var avg_ms: int = int(roundi(_average_error() * 1000.0))
+			_offset_label.text = "%s: %+d ms" % [Localization.text("calibration_offset"), avg_ms]
+		elif _state == "idle" and _has_saved_offset():
+			_offset_label.text = "%s: %+d ms" % [Localization.text("calibration_current_offset"), _saved_offset_ms()]
+		else:
+			_offset_label.text = ""
 	if _start_button != null:
 		_start_button.disabled = _state == "running"
+		if _state == "idle" and _has_saved_offset():
+			_start_button.text = Localization.text("calibration_recalibrate")
+		else:
+			_start_button.text = Localization.text("calibration_start")
+
+
+func _saved_offset_ms() -> int:
+	var profile: Node = get_tree().root.get_node_or_null("SaveManager")
+	if profile == null:
+		return 0
+	return int(roundi(float(profile.call("get_value", "timing_offset_ms", 0.0))))
+
+
+func _has_saved_offset() -> bool:
+	var profile: Node = get_tree().root.get_node_or_null("SaveManager")
+	if profile == null:
+		return false
+	return profile.call("get_value", "timing_offset_ms", null) != null
 
 
 func _start_calibration() -> void:

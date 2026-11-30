@@ -15,7 +15,7 @@
 ; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 [gd_scene format=3 uid="uid://splash0000001"]
 
-[ext_resource type="Script" uid="uid://splash_script" path="res://scripts/splash_screen.gd" id="1_spl"]
+[ext_resource type="Script" uid="uid://ipjhaa43ddwd" path="res://scripts/splash_screen.gd" id="1_spl"]
 
 [node name="SplashScreen" type="Control" unique_id=5000000001]
 layout_mode = 3
@@ -62,5 +62,5 @@ horizontal_alignment = 1
 [node name="VersionLabel" type="Label" parent="CenterContainer/VBox" unique_id=5000000008]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-text = "v0.0.1 Development Build 3"
+text = "v0.0.1 Development Build 4"
 horizontal_alignment = 1

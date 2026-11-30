@@ -18,6 +18,9 @@
 [ext_resource type="Script" uid="uid://df2ff58nhrxjg" path="res://scripts/nebula_beat.gd" id="1_fcpvn"]
 [ext_resource type="Script" uid="uid://bypx75y4q8swo" path="res://scripts/pause_menu.gd" id="2_8qua7"]
 [ext_resource type="Environment" uid="uid://nebula_beat_env" path="res://environments/nebula_beat_env.tres" id="3_env"]
+[ext_resource type="AudioStream" uid="uid://b7k2uhgpnkg2u" path="res://assets/audio/sfx/interface-sounds/Audio/scratch_001.ogg" id="4_slice"]
+[ext_resource type="AudioStream" uid="uid://d0y7dsfc0jpsg" path="res://assets/audio/sfx/interface-sounds/Audio/confirmation_001.ogg" id="5_hit"]
+[ext_resource type="AudioStream" uid="uid://dojjsx26gui01" path="res://assets/audio/sfx/interface-sounds/Audio/error_001.ogg" id="6_miss"]
 
 [node name="NebulaBeat" type="Control" unique_id=926916036]
 layout_mode = 3
@@ -84,10 +87,13 @@ text = "QUIT TO MENU"
 bus = "Music"
 
 [node name="SfxSlice" type="AudioStreamPlayer2D" parent="." unique_id=926916038]
+stream = ExtResource("4_slice")
 bus = "SFX"
 
 [node name="SfxHit" type="AudioStreamPlayer2D" parent="." unique_id=926916039]
+stream = ExtResource("5_hit")
 bus = "SFX"
 
 [node name="SfxMiss" type="AudioStreamPlayer2D" parent="." unique_id=926916040]
+stream = ExtResource("6_miss")
 bus = "SFX"
