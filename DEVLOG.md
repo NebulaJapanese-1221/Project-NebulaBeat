@@ -89,7 +89,7 @@ A quick follow-up that fixes the splash screen text and a build-blocking typo.
 
 ## Development Build 6 — `0.0.1-dev6`
 
-**Status:** (Unknown release date) — source incomplete; binaries pending export.
+**Status:** Will Release on 2026-12-14 — source complete; binaries pending export.
 
 Adds three new ways to play on top of the existing note/beat-clock/core-health engine. Each gamemode is selectable from the level-select screen and reuses the same slicing, scoring, and health systems.
 
