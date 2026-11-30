@@ -75,9 +75,9 @@ static func default_events(action: String) -> Array:
 		"ui_focus_prev":
 			return [_key(KEY_TAB).with_shift(true), _joy_button(JOY_BUTTON_LEFT_SHOULDER)]
 		"ui_page_up":
-			return [_key(KEY_PAGE_UP)]
+			return [_key(KEY_PAGEUP)]
 		"ui_page_down":
-			return [_key(KEY_PAGE_DOWN)]
+			return [_key(KEY_PAGEDOWN)]
 		"ui_home":
 			return [_key(KEY_HOME)]
 		"ui_end":
