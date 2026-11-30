@@ -75,19 +75,7 @@ This build finishes wiring the features that shipped in dev3 and clears the rema
 
 ---
 
-## Development Build 5 — `0.0.1-dev5`
-
-**Released:** 2026-11-30
-
-A quick follow-up that fixes the splash screen text and a build-blocking typo.
-
-- **Splash text fix** — Corrected the version label on `splash_screen.tscn` to read `v0.0.1 Development Build 5`.
-- **Build fix** — Corrected the invalid `KEY_PAGE_UP` / `KEY_PAGE_DOWN` constants to `KEY_PAGEUP` / `KEY_PAGEDOWN` in `scripts/input_actions.gd`, which had blocked a full export/compile.
-- **Version bump** — Version string raised to `v0.0.1 Development Build 5`.
-
----
-
-## Development Build 6 — `0.0.1-dev6`
+## Development Build 6 — `0.0.1-dev6 (skipped 0.0.1-dev5)`
 
 **Status:** Will Release on 2026-12-14 — source complete; binaries pending export.
 
