@@ -38,7 +38,6 @@ The first playable development build of Project NebulaBeat.
 
 - **Replay gallery** — New `scenes/replay_gallery.tscn` + `scripts/replay_gallery.gd`: lists saved ghost replays per level with score / stars / accuracy / combo stats. A "Replays" button was added to the levels menu; `_finish_level()` now saves replay data plus metadata, and `nebula_beat.gd` auto-starts a queued replay on gameplay load.
 - **Music bus** — `nebula_beat.tscn`: added a `MusicTrack` `AudioStreamPlayer` assigned to the Music bus so the music volume slider takes effect.
-- **Levels 8–10** — `level_state.gd`: added Quasar Burst, Black Hole, and Heat Death with escalating speed / intervals (0.50→0.40s, 1.40→1.70x multiplier, `long_every=1`).
 - **Unlock progression** — `level_state.gd`: `is_level_unlocked()` now gates levels 2+ behind earning ≥1 star on the previous level (level 1 is always unlocked).
 
 ---
