@@ -2,7 +2,7 @@
 
 A development log for **Project NebulaBeat**, a fast-paced rhythm-action game where players defend a spinning energy core by dragging to slice incoming explosive notes before they collide with it.
 
-Built with the [Godot Engine](https://godotengine.org/) 4.x. Current version: **v0.0.1 Development Build 4**.
+Built with the [Godot Engine](https://godotengine.org/) 4.x. Current version: **v0.0.1 Development Build 5**.
 
 ---
 
@@ -14,6 +14,7 @@ Built with the [Godot Engine](https://godotengine.org/) 4.x. Current version: **
 | Development Build 2 | `0.0.1-Dev2` | 2026-10-28 | Replay gallery, Music bus, levels 8–10, unlock progression |
 | Development Build 3 | `0.0.1-dev3` | 2026-11-23 | Input rebinding, calibration screen, HDR bloom lighting |
 | Development Build 4 | `0.0.1-dev4` | 2026-11-30 | Rebinding wired into gameplay, gamepad defaults, calibration UX, SFX, cleanup |
+| Development Build 5 | `0.0.1-dev5` | 2026-11-30 | Splash text fix, build fix, version bump |
 
 Each build ships Windows (`Project.NebulaBeat.exe`) and Linux (`Project.NebulaBeat.x86_64`) binaries as GitHub release assets.
 
@@ -70,6 +71,18 @@ This build finishes wiring the features that shipped in dev3 and clears the rema
 - **Zero-warning load** — Fixed the invalid `uid://splash_script` reference in `splash_screen.tscn` (now uses the real script UID), so the project loads with no UID warnings.
 - **Menu base fix** — Added the missing `pass` to the empty `_apply_localized_text()` stub in `scripts/menu_base.gd`, and fixed pre-existing `nebula_beat.gd` errors (`append_back` → `append`, SFX node typing).
 - **Version bump** — Version string raised to `v0.0.1 Development Build 4`.
+
+---
+
+## Development Build 5 — `0.0.1-dev5`
+
+**Released:** 2026-11-30
+
+A quick follow-up that fixes the splash screen text and a build-blocking typo.
+
+- **Splash text fix** — Corrected the version label on `splash_screen.tscn` to read `v0.0.1 Development Build 5`.
+- **Build fix** — Corrected the invalid `KEY_PAGE_UP` / `KEY_PAGE_DOWN` constants to `KEY_PAGEUP` / `KEY_PAGEDOWN` in `scripts/input_actions.gd`, which had blocked a full export/compile.
+- **Version bump** — Version string raised to `v0.0.1 Development Build 5`.
 
 ---
 

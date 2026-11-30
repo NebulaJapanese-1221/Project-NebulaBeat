@@ -32,7 +32,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.00784314, 0.02352941, 0.05882353, 1)
 
-[node name="CenterContainer" type="Control" parent="." unique_id=5000000003]
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=5000000003]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -62,5 +62,5 @@ horizontal_alignment = 1
 [node name="VersionLabel" type="Label" parent="CenterContainer/VBox" unique_id=5000000008]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-text = "v0.0.1 Development Build 4"
+text = "v0.0.1 Development Build 5"
 horizontal_alignment = 1
