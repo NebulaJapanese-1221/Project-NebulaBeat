@@ -60,12 +60,21 @@ const BUILT_IN_LEVELS: Array[Dictionary] = [
 	}}
 ]
 const DIFFICULTIES: Array[String] = ["Easy", "Normal", "Hard"]
+
+# Alternate game modes. These reuse the standard Note / beat-clock / core-health
+# engine but tweak the rules. `target_notes` of -1 means "endless" spawning.
+const GAMEMODES: Array[Dictionary] = [
+	{"id": "zen", "title_key": "gamemode_zen_title", "subtitle_key": "gamemode_zen_subtitle", "mode": "zen", "spawn_interval": 0.80, "speed_multiplier": 0.90, "long_every": 4, "target_notes": -1, "practice": true},
+	{"id": "rush", "title_key": "gamemode_rush_title", "subtitle_key": "gamemode_rush_subtitle", "mode": "rush", "spawn_interval": 0.70, "speed_multiplier": 1.00, "long_every": 3, "target_notes": -1, "rush_duration": 75.0},
+	{"id": "precision", "title_key": "gamemode_precision_title", "subtitle_key": "gamemode_precision_subtitle", "mode": "precision", "spawn_interval": 0.62, "speed_multiplier": 1.10, "long_every": 2, "target_notes": 24},
+]
 const CHART_STEP_COUNT: int = 64
 const NBEAT_FORMAT: String = "nebula_beat_chart"
 const NBEAT_VERSION: int = 1
 
 static var selected_level_id: int = 1
 static var selected_level_title: String = "Tutorial 01 — First Slice"
+static var selected_gamemode: String = ""
 static var custom_level_name: String = "Untitled Nebula Chart"
 static var custom_audio_path: String = ""
 static var custom_bpm: float = 120.0
@@ -91,16 +100,40 @@ static func level_data_for(level_id: int, difficulty: String = "") -> Dictionary
 
 
 static func select_builtin(level_id: int, difficulty: String = "") -> void:
+	selected_gamemode = ""
 	selected_level_id = clampi(level_id, 1, BUILT_IN_LEVELS.size())
 	var level: Dictionary = level_data_for(selected_level_id, difficulty)
 	selected_level_title = String(level["title"])
 
 
 static func select_custom(difficulty: String = "") -> void:
+	selected_gamemode = ""
 	if not difficulty.is_empty() and difficulty in DIFFICULTIES:
 		custom_difficulty = difficulty
 	selected_level_id = 0
 	selected_level_title = "%s — %s" % [custom_level_name, custom_difficulty]
+
+
+static func gamemode_data_for(mode_id: String) -> Dictionary:
+	for gamemode: Dictionary in GAMEMODES:
+		if String(gamemode["id"]) == mode_id:
+			var data: Dictionary = gamemode.duplicate()
+			data["title"] = Localization.text(String(data["title_key"]))
+			data["subtitle"] = Localization.text(String(data["subtitle_key"]))
+			data["id"] = 0
+			data["tutorial"] = false
+			data["difficulty"] = ""
+			return data
+	return {}
+
+
+static func select_gamemode(mode_id: String) -> void:
+	var data: Dictionary = gamemode_data_for(mode_id)
+	if data.is_empty():
+		return
+	selected_gamemode = mode_id
+	selected_level_id = 0
+	selected_level_title = String(data["title"])
 
 
 static func get_chart_events(difficulty: String = "") -> Array[Dictionary]:
@@ -157,6 +190,10 @@ static func set_step_event(step: int, enabled: bool, is_long: bool, difficulty: 
 
 
 static func get_level_data() -> Dictionary:
+	if selected_gamemode != "":
+		var gamemode: Dictionary = gamemode_data_for(selected_gamemode)
+		if not gamemode.is_empty():
+			return gamemode
 	if selected_level_id == 0:
 		var events: Array[Dictionary] = get_chart_events()
 		if events.is_empty():

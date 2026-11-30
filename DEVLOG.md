@@ -2,7 +2,7 @@
 
 A development log for **Project NebulaBeat**, a fast-paced rhythm-action game where players defend a spinning energy core by dragging to slice incoming explosive notes before they collide with it.
 
-Built with the [Godot Engine](https://godotengine.org/) 4.x. Current version: **v0.0.1 Development Build 5**.
+Built with the [Godot Engine](https://godotengine.org/) 4.x. Current version: **v0.0.1 Development Build 6**.
 
 ---
 
@@ -15,6 +15,7 @@ Built with the [Godot Engine](https://godotengine.org/) 4.x. Current version: **
 | Development Build 3 | `0.0.1-dev3` | 2026-11-23 | Input rebinding, calibration screen, HDR bloom lighting |
 | Development Build 4 | `0.0.1-dev4` | 2026-11-30 | Rebinding wired into gameplay, gamepad defaults, calibration UX, SFX, cleanup |
 | Development Build 5 | `0.0.1-dev5` | 2026-11-30 | Splash text fix, build fix, version bump |
+| Development Build 6 | `0.0.1-dev6` | 2026-11-30 | Three gamemodes: Zen (endless), Time Attack Rush, Precision One-Hit |
 
 Each build ships Windows (`Project.NebulaBeat.exe`) and Linux (`Project.NebulaBeat.x86_64`) binaries as GitHub release assets.
 
@@ -83,6 +84,22 @@ A quick follow-up that fixes the splash screen text and a build-blocking typo.
 - **Splash text fix** — Corrected the version label on `splash_screen.tscn` to read `v0.0.1 Development Build 5`.
 - **Build fix** — Corrected the invalid `KEY_PAGE_UP` / `KEY_PAGE_DOWN` constants to `KEY_PAGEUP` / `KEY_PAGEDOWN` in `scripts/input_actions.gd`, which had blocked a full export/compile.
 - **Version bump** — Version string raised to `v0.0.1 Development Build 5`.
+
+---
+
+## Development Build 6 — `0.0.1-dev6`
+
+**Released:** 2026-11-30
+
+Adds three new ways to play on top of the existing note/beat-clock/core-health engine. Each gamemode is selectable from the level-select screen and reuses the same slicing, scoring, and health systems.
+
+- **Zen — Endless Flow** — No fail state (`practice_mode` forced on) and an infinite note stream. Notes keep spawning on the beat clock forever; the run only ends when you quit. The HUD shows a running beat count instead of a target, so you can chase your max combo.
+- **Time Attack — Rush** — A fixed 75-second timer with a rising speed ramp as time elapses. Spawning is endless until the clock hits zero, then the chart clears with a **TIME UP** title. The HUD shows time remaining instead of a beat target.
+- **Precision — One-Hit** — Only `PERFECT` slices count. Any `GOOD` or `MISS` is treated as a miss and drains core health, so a single mistake is punishing.
+- **Gamemode plumbing** — `LevelState` gains a `GAMEMODES` table plus `selected_gamemode` / `select_gamemode()` / `gamemode_data_for()`; `get_level_data()` returns the active gamemode's data, and `select_builtin` / `select_custom` clear it. `nebula_beat.gd` reads `mode` / `rush_duration`, branches spawning, scoring, and completion per mode, and skips record/replay persistence for gamemode runs.
+- **Level-select UI** — New **GAMEMODES** row with Zen / Rush / Precision buttons wired to `LevelState.select_gamemode()`.
+- **Localization** — Added gamemode titles/subtitles and `time_up` strings (English).
+- **Version bump** — Version string raised to `v0.0.1 Development Build 6`.
 
 ---
 

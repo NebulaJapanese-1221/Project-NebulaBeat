@@ -51,6 +51,15 @@ func _ready() -> void:
 	var editor_button: Button = get_node_or_null("CenterContainer/VBox/EditorButton")
 	if editor_button != null:
 		editor_button.pressed.connect(_open_editor)
+	var zen_button: Button = get_node_or_null("CenterContainer/VBox/ZenButton")
+	if zen_button != null:
+		zen_button.pressed.connect(_open_gamemode.bind("zen"))
+	var rush_button: Button = get_node_or_null("CenterContainer/VBox/RushButton")
+	if rush_button != null:
+		rush_button.pressed.connect(_open_gamemode.bind("rush"))
+	var precision_button: Button = get_node_or_null("CenterContainer/VBox/PrecisionButton")
+	if precision_button != null:
+		precision_button.pressed.connect(_open_gamemode.bind("precision"))
 	var downloader_button: Button = get_node_or_null("CenterContainer/VBox/DownloaderButton")
 	if downloader_button != null:
 		downloader_button.pressed.connect(_open_downloader)
@@ -102,6 +111,10 @@ func _apply_localized_text() -> void:
 	_set_button_text("CenterContainer/VBox/EditorButton", "editor")
 	_set_button_text("CenterContainer/VBox/DownloaderButton", "downloader")
 	_set_button_text("CenterContainer/VBox/BackButton", "back")
+	_set_label_text("CenterContainer/VBox/GamemodesLabel", "gamemodes")
+	_set_button_text("CenterContainer/VBox/ZenButton", "gamemode_zen_title")
+	_set_button_text("CenterContainer/VBox/RushButton", "gamemode_rush_title")
+	_set_button_text("CenterContainer/VBox/PrecisionButton", "gamemode_precision_title")
 	if _scores_button != null:
 		_scores_button.text = Localization.text("scores")
 	if _scores_back_button != null:
@@ -209,6 +222,11 @@ func _open_level(level_id: int) -> void:
 	if not LevelState.is_level_unlocked(level_id):
 		return
 	LevelState.select_builtin(level_id)
+	ScreenTransition.transition_to(GAMEPLAY_PATH)
+
+
+func _open_gamemode(mode_id: String) -> void:
+	LevelState.select_gamemode(mode_id)
 	ScreenTransition.transition_to(GAMEPLAY_PATH)
 
 

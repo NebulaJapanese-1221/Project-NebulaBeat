@@ -62,5 +62,5 @@ horizontal_alignment = 1
 [node name="VersionLabel" type="Label" parent="CenterContainer/VBox" unique_id=5000000008]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-text = "v0.0.1 Development Build 5"
+text = "v0.0.1 Development Build 6"
 horizontal_alignment = 1

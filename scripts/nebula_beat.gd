@@ -111,6 +111,9 @@ var _level_complete: bool = false
 var _level_data: Dictionary = {}
 var _target_notes: int = 12
 var _beat_interval: float = 0.75
+var _mode: String = ""
+var _rush_duration: float = 75.0
+var _spawn_countdown: float = 0.0
 var _perfect_count: int = 0
 var _good_count: int = 0
 var _miss_count: int = 0
@@ -159,12 +162,17 @@ func _ready() -> void:
 	_level_data = LevelState.get_level_data()
 	_target_notes = int(_level_data.get("target_notes", 12))
 	_beat_interval = maxf(float(_level_data.get("spawn_interval", 0.78)), 0.35)
+	_mode = String(_level_data.get("mode", ""))
+	_rush_duration = maxf(float(_level_data.get("rush_duration", 75.0)), 10.0)
+	_spawn_countdown = _beat_interval
 	_reduced_motion = bool(_profile_value("reduced_motion", false))
 	_haptics = bool(_profile_value("haptics", true))
 	_color_safe = bool(_profile_value("color_safe", false))
 	_timing_offset_seconds = float(_profile_value("timing_offset_ms", 0.0)) / 1000.0
 	_beat_guides = bool(_profile_value("beat_guides", true))
 	_practice_mode = bool(_profile_value("practice_mode", false))
+	if _mode == "zen" and bool(_level_data.get("practice", false)):
+		_practice_mode = true
 	_note_speed = clampf(float(_profile_value("note_speed", 1.0)), 0.5, 2.0)
 	_screen_shake_intensity = clampf(float(_profile_value("screen_shake", 1.0)), 0.0, 1.0)
 	_hit_flash_intensity = clampf(float(_profile_value("hit_flash", 1.0)), 0.0, 1.0)
@@ -224,22 +232,39 @@ func _process(delta: float) -> void:
 	_elapsed += delta
 	_beat_clock = _music_track.get_playback_position() if _music_track != null and _music_track.playing else _elapsed
 	_update_telegraphs(delta)
-	_schedule_beats()
+	_schedule_beats(delta)
 	_update_notes(delta)
 	_update_feedback(delta)
 	if _replay_recording:
 		_record_replay_frame()
-	if _spawn_index >= _target_notes and _notes.is_empty() and _telegraphs.is_empty():
+	if _mode == "rush":
+		if _elapsed >= _rush_duration:
+			_finish_level()
+	elif _target_notes >= 0 and _spawn_index >= _target_notes and _notes.is_empty() and _telegraphs.is_empty():
 		_finish_level()
 	queue_redraw()
 
 
-func _schedule_beats() -> void:
+func _schedule_beats(delta: float) -> void:
+	if _target_notes < 0:
+		# Endless modes (Zen / Time Attack) spawn on a rolling countdown.
+		_spawn_countdown -= delta
+		if _spawn_countdown <= 0.0:
+			_spawn_note(_spawn_index)
+			_spawn_countdown = _current_spawn_interval()
+		return
 	while _next_spawn_beat < _target_notes and _beat_clock + TELEGRAPH_LEAD >= _event_time(_next_spawn_beat):
 		_create_telegraph(_next_spawn_beat)
 		_next_spawn_beat += 1
 	while _spawn_index < _target_notes and _beat_clock >= _event_time(_spawn_index):
 		_spawn_note(_spawn_index)
+
+
+func _current_spawn_interval() -> float:
+	if _mode == "rush":
+		var progress: float = clampf(_elapsed / _rush_duration, 0.0, 1.0)
+		return maxf(_beat_interval * lerpf(1.0, 0.55, progress), 0.22)
+	return maxf(_beat_interval, 0.22)
 
 
 func _event_time(note_index: int) -> float:
@@ -264,6 +289,9 @@ func _spawn_note(beat_index: int) -> void:
 	var angle: float = fmod(float(beat_index) * 2.399963 + float(beat_index) * _beat_interval * 0.23, TAU)
 	note.position = _core_position() + Vector2(cos(angle), sin(angle)) * _spawn_radius()
 	var speed_multiplier: float = float(_level_data.get("speed_multiplier", 1.0))
+	if _mode == "rush":
+		var progress: float = clampf(_elapsed / _rush_duration, 0.0, 1.0)
+		speed_multiplier *= lerpf(1.0, 1.5, progress)
 	note.speed = (98.0 + minf(_elapsed * 3.8, 100.0)) * speed_multiplier * _note_speed
 	note.is_long = _is_long_note(beat_index)
 	note.hits_remaining = LONG_NOTE_HITS if note.is_long else 1
@@ -457,6 +485,19 @@ func _slice_between(start: Vector2, finish: Vector2) -> void:
 			note.last_sliced_stroke = _drag_stroke_id
 		note.hits_remaining -= 1
 		var grade: String = _grade_current_slice()
+		# Precision mode: only PERFECT slices count. A Good slice is a failure.
+		if _mode == "precision" and grade != Localization.text("perfect"):
+			if not _practice_mode:
+				_core_health = maxi(_core_health - 7, 0)
+			_combo = 0
+			_combo_pulse = 0.0
+			_miss_count += 1
+			_show_grade(Localization.text("miss"), Color(1.0, 0.32, 0.48))
+			_core_impact(note.position)
+			_notes.remove_at(index)
+			if not _practice_mode and _core_health <= 0:
+				_game_over = true
+			continue
 		var hit_score: int = 175 if grade == Localization.text("perfect") else 100
 		# Grade-based screen shake: Perfect subtle, Good medium
 		var shake_amount: float = 0.08 if grade == Localization.text("perfect") else 0.14
@@ -694,10 +735,12 @@ func _finish_level() -> void:
 		return
 	_level_complete = true
 	var stars: int = _calculate_stars()
-	LevelState.record_completion(LevelState.selected_level_id, _score, stars)
-	_start_replay_recording() # ensure recorder state is consistent if never started
-	_stop_replay_recording()
-	_save_replay()
+	if _mode == "":
+		# Standard levels persist records and replays; gamemodes are standalone.
+		LevelState.record_completion(LevelState.selected_level_id, _score, stars)
+		_start_replay_recording() # ensure recorder state is consistent if never started
+		_stop_replay_recording()
+		_save_replay()
 	_check_achievements()
 	_vibrate(42)
 
@@ -750,6 +793,7 @@ func _soft_restart() -> void:
 	_beat_clock = 0.0
 	_next_spawn_beat = 0
 	_spawn_index = 0
+	_spawn_countdown = _beat_interval
 	_perfect_count = 0
 	_good_count = 0
 	_miss_count = 0
@@ -1066,7 +1110,13 @@ func _draw_hud(viewport_size: Vector2) -> void:
 	if _practice_mode:
 		draw_string(font, Vector2(32.0, 82.0), Localization.text("practice_mode"), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 14, Color(1.0, 0.82, 0.30))
 	draw_string(font, Vector2(32.0, 94.0), "%s  %06d" % [Localization.text("score"), _score], HORIZONTAL_ALIGNMENT_LEFT, -1.0, 19, Color(0.91, 0.96, 1.0))
-	draw_string(font, Vector2(32.0, 119.0), "%s %02d / %02d" % [Localization.text("beat"), mini(_spawn_index, _target_notes), _target_notes], HORIZONTAL_ALIGNMENT_LEFT, -1.0, 16, Color(0.6, 0.76, 0.96))
+	if _mode == "rush":
+		var time_left: float = maxf(_rush_duration - _elapsed, 0.0)
+		draw_string(font, Vector2(32.0, 119.0), "%s  %02ds" % [Localization.text("time_left"), int(ceil(time_left))], HORIZONTAL_ALIGNMENT_LEFT, -1.0, 16, Color(1.0, 0.82, 0.30))
+	elif _target_notes >= 0:
+		draw_string(font, Vector2(32.0, 119.0), "%s %02d / %02d" % [Localization.text("beat"), mini(_spawn_index, _target_notes), _target_notes], HORIZONTAL_ALIGNMENT_LEFT, -1.0, 16, Color(0.6, 0.76, 0.96))
+	else:
+		draw_string(font, Vector2(32.0, 119.0), "%s %02d" % [Localization.text("beat"), _spawn_index], HORIZONTAL_ALIGNMENT_LEFT, -1.0, 16, Color(0.6, 0.76, 0.96))
 	if _combo > 1:
 		var multiplier: int = 1 + _combo / 10
 		var combo_scale: float = 1.0 + minf(float(_combo) * 0.015, 0.28) + _combo_pulse * 0.16
@@ -1127,7 +1177,8 @@ func _draw_hud(viewport_size: Vector2) -> void:
 		var total_attempts: int = _perfect_count + _good_count + _miss_count
 		var accuracy: int = 0 if total_attempts <= 0 else int(float(_perfect_count + _good_count) / float(total_attempts) * 100.0)
 		var result_detail: String = "%s %06d  â€¢  %s %s  â€¢  %s %d%%  â€¢  %s %d  %s %d  %s %d\n%s" % [Localization.text("score"), _score, Localization.text("grade"), grade, Localization.text("accuracy"), accuracy, Localization.text("perfect"), _perfect_count, Localization.text("good"), _good_count, Localization.text("miss"), _miss_count, Localization.text("tap_return")]
-		_draw_result_overlay(viewport_size, font, Localization.text("level_clear") + "  " + "â˜…".repeat(stars) + "â˜†".repeat(3 - stars) + "  " + "GRADE: " + grade, Color(0.72, 1.0, 0.9), result_detail)
+		var clear_title: String = Localization.text("time_up") if _mode == "rush" else Localization.text("level_clear")
+		_draw_result_overlay(viewport_size, font, clear_title + "  " + "â˜…".repeat(stars) + "â˜†".repeat(3 - stars) + "  " + "GRADE: " + grade, Color(0.72, 1.0, 0.9), result_detail)
 
 
 func _draw_result_overlay(viewport_size: Vector2, font: Font, title: String, title_color: Color, detail: String) -> void:
