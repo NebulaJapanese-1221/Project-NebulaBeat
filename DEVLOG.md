@@ -89,7 +89,7 @@ A quick follow-up that fixes the splash screen text and a build-blocking typo.
 
 ## Development Build 6 — `0.0.1-dev6`
 
-**Released:** 2026-11-30
+**Status:** 2026-11-30 — source complete; binaries pending export.
 
 Adds three new ways to play on top of the existing note/beat-clock/core-health engine. Each gamemode is selectable from the level-select screen and reuses the same slicing, scoring, and health systems.
 
@@ -105,9 +105,11 @@ Adds three new ways to play on top of the existing note/beat-clock/core-health e
 
 ## Looking Ahead
 
+- Per-gamemode leaderboards and ghost replays (Zen/Rush/Precision runs are currently unranked and not saved).
+- More gamemodes (e.g., a dedicated boss endurance chart, mirror/no-telegraph variants).
+- Gamemode-specific calibration and difficulty tuning (Rush speed curve, Precision leniency).
 - Local/global online leaderboards (still a placeholder).
 - Expand the level roster and replay features.
-- Consider a dedicated "boss" endurance chart.
 - Further gamepad polish (e.g., rebinding `pause` consistently across the pause overlay).
 
 ---
