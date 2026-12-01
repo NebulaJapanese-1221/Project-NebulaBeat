@@ -1251,7 +1251,8 @@ func _draw_hud(viewport_size: Vector2) -> void:
 	if _last_grade_life > 0.0:
 		var grade_width: float = font.get_string_size(_last_grade, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 32).x
 		draw_string(font, Vector2((viewport_size.x - grade_width) * 0.5, viewport_size.y * 0.26), _last_grade, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 32, Color(0.92, 1.0, 1.0, _last_grade_life / 0.62))
-	if _elapsed < 7.0 and not _game_over and not _level_complete:
+	var hint_duration: float = 10.0 if bool(_level_data.get("tutorial", false)) else 7.0
+	if _elapsed < hint_duration and not _game_over and not _level_complete:
 		var prompt_key: String = "swipe_prompt" if _is_mobile_platform() else "drag_prompt"
 		var prompt: String = Localization.text(prompt_key) % LONG_NOTE_HITS
 		if bool(_level_data.get("tutorial", false)):

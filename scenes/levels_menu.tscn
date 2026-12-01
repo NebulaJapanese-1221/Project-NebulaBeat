@@ -76,6 +76,26 @@ text = "06  SUPERNOVA"
 layout_mode = 2
 text = "07  NEBULA BREAKER"
 
+[node name="Level8Button" type="Button" parent="CenterContainer/VBox" unique_id=1074748448]
+layout_mode = 2
+text = "08  EVENT HORIZON"
+
+[node name="Level9Button" type="Button" parent="CenterContainer/VBox" unique_id=1074748449]
+layout_mode = 2
+text = "09  SINGULARITY"
+
+[node name="Level10Button" type="Button" parent="CenterContainer/VBox" unique_id=1074748450]
+layout_mode = 2
+text = "10  QUASAR"
+
+[node name="Level11Button" type="Button" parent="CenterContainer/VBox" unique_id=1074748451]
+layout_mode = 2
+text = "11  PULSAR"
+
+[node name="Level12Button" type="Button" parent="CenterContainer/VBox" unique_id=1074748452]
+layout_mode = 2
+text = "12  DARK MATTER"
+
 [node name="GamemodesLabel" type="Label" parent="CenterContainer/VBox" unique_id=1074748444]
 layout_mode = 2
 text = "GAMEMODES"

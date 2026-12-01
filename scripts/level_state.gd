@@ -23,37 +23,39 @@ const BUILT_IN_LEVELS: Array[Dictionary] = [
 	{"id": 1, "title_key": "tutorial_1_title", "subtitle_key": "tutorial_1_subtitle", "tutorial_key": "tutorial_1_hint", "spawn_interval": 1.00, "speed_multiplier": 0.55, "long_every": 0, "target_notes": 8, "tutorial": true},
 	{"id": 2, "title_key": "tutorial_2_title", "subtitle_key": "tutorial_2_subtitle", "tutorial_key": "tutorial_2_hint", "spawn_interval": 0.92, "speed_multiplier": 0.66, "long_every": 0, "target_notes": 12, "tutorial": true},
 	{"id": 3, "title_key": "tutorial_3_title", "subtitle_key": "tutorial_3_subtitle", "tutorial_key": "tutorial_3_hint", "spawn_interval": 0.86, "speed_multiplier": 0.74, "long_every": 4, "target_notes": 14, "tutorial": true},
-	{"id": 4, "title_key": "level_4_title", "subtitle_key": "level_4_subtitle", "spawn_interval": 0.78, "speed_multiplier": 0.85, "long_every": 3, "target_notes": 16, "variants": {
+	{"id": 4, "title_key": "tutorial_4_title", "subtitle_key": "tutorial_4_subtitle", "tutorial_key": "tutorial_4_hint", "spawn_interval": 0.82, "speed_multiplier": 0.78, "long_every": 0, "double_every": 4, "target_notes": 12, "tutorial": true},
+	{"id": 5, "title_key": "tutorial_5_title", "subtitle_key": "tutorial_5_subtitle", "tutorial_key": "tutorial_5_hint", "spawn_interval": 0.80, "speed_multiplier": 0.80, "long_every": 0, "bomb_every": 5, "target_notes": 12, "tutorial": true},
+	{"id": 6, "title_key": "level_4_title", "subtitle_key": "level_4_subtitle", "spawn_interval": 0.78, "speed_multiplier": 0.85, "long_every": 3, "target_notes": 16, "variants": {
 		"Easy": {"spawn_interval": 0.90, "speed_multiplier": 0.70, "long_every": 4, "target_notes": 14},
 		"Normal": {"spawn_interval": 0.78, "speed_multiplier": 0.85, "long_every": 3, "target_notes": 16},
 		"Hard": {"spawn_interval": 0.66, "speed_multiplier": 1.00, "long_every": 2, "target_notes": 18}
 	}},
-	{"id": 5, "title_key": "level_5_title", "subtitle_key": "level_5_subtitle", "spawn_interval": 0.70, "speed_multiplier": 0.95, "long_every": 2, "target_notes": 18, "variants": {
+	{"id": 7, "title_key": "level_5_title", "subtitle_key": "level_5_subtitle", "spawn_interval": 0.70, "speed_multiplier": 0.95, "long_every": 2, "target_notes": 18, "variants": {
 		"Easy": {"spawn_interval": 0.80, "speed_multiplier": 0.80, "long_every": 3, "target_notes": 16},
 		"Normal": {"spawn_interval": 0.70, "speed_multiplier": 0.95, "long_every": 2, "target_notes": 18},
 		"Hard": {"spawn_interval": 0.60, "speed_multiplier": 1.10, "long_every": 1, "target_notes": 20}
 	}},
-	{"id": 6, "title_key": "level_6_title", "subtitle_key": "level_6_subtitle", "spawn_interval": 0.62, "speed_multiplier": 1.10, "long_every": 2, "double_every": 5, "bomb_every": 7, "note_pattern": "zigzag", "target_notes": 20, "variants": {
+	{"id": 8, "title_key": "level_6_title", "subtitle_key": "level_6_subtitle", "spawn_interval": 0.62, "speed_multiplier": 1.10, "long_every": 2, "double_every": 5, "bomb_every": 7, "note_pattern": "zigzag", "target_notes": 20, "variants": {
 		"Easy": {"spawn_interval": 0.72, "speed_multiplier": 0.95, "long_every": 3, "double_every": 0, "bomb_every": 0, "note_pattern": "straight", "target_notes": 18},
 		"Normal": {"spawn_interval": 0.62, "speed_multiplier": 1.10, "long_every": 2, "double_every": 5, "bomb_every": 7, "note_pattern": "zigzag", "target_notes": 20},
 		"Hard": {"spawn_interval": 0.52, "speed_multiplier": 1.25, "long_every": 1, "double_every": 4, "bomb_every": 5, "note_pattern": "random", "target_notes": 22}
 	}},
-	{"id": 7, "title_key": "level_7_title", "subtitle_key": "level_7_subtitle", "spawn_interval": 0.55, "speed_multiplier": 1.25, "long_every": 1, "double_every": 4, "bomb_every": 6, "note_pattern": "spiral", "target_notes": 24, "variants": {
+	{"id": 9, "title_key": "level_7_title", "subtitle_key": "level_7_subtitle", "spawn_interval": 0.55, "speed_multiplier": 1.25, "long_every": 1, "double_every": 4, "bomb_every": 6, "note_pattern": "spiral", "target_notes": 24, "variants": {
 		"Easy": {"spawn_interval": 0.65, "speed_multiplier": 1.05, "long_every": 2, "double_every": 0, "bomb_every": 0, "note_pattern": "straight", "target_notes": 22},
 		"Normal": {"spawn_interval": 0.55, "speed_multiplier": 1.25, "long_every": 1, "double_every": 4, "bomb_every": 6, "note_pattern": "spiral", "target_notes": 24},
 		"Hard": {"spawn_interval": 0.45, "speed_multiplier": 1.45, "long_every": 1, "double_every": 3, "bomb_every": 4, "note_pattern": "random", "target_notes": 26}
 	}},
-	{"id": 8, "title_key": "level_8_title", "subtitle_key": "level_8_subtitle", "spawn_interval": 0.50, "speed_multiplier": 1.40, "long_every": 1, "double_every": 4, "bomb_every": 5, "note_pattern": "random", "target_notes": 28, "variants": {
+	{"id": 10, "title_key": "level_8_title", "subtitle_key": "level_8_subtitle", "spawn_interval": 0.50, "speed_multiplier": 1.40, "long_every": 1, "double_every": 4, "bomb_every": 5, "note_pattern": "random", "target_notes": 28, "variants": {
 		"Easy": {"spawn_interval": 0.60, "speed_multiplier": 1.20, "long_every": 2, "double_every": 0, "bomb_every": 0, "note_pattern": "straight", "target_notes": 26},
 		"Normal": {"spawn_interval": 0.50, "speed_multiplier": 1.40, "long_every": 1, "double_every": 4, "bomb_every": 5, "note_pattern": "random", "target_notes": 28},
 		"Hard": {"spawn_interval": 0.42, "speed_multiplier": 1.60, "long_every": 1, "double_every": 3, "bomb_every": 4, "note_pattern": "random", "target_notes": 30}
 	}},
-	{"id": 9, "title_key": "level_9_title", "subtitle_key": "level_9_subtitle", "spawn_interval": 0.44, "speed_multiplier": 1.55, "long_every": 1, "double_every": 3, "bomb_every": 5, "note_pattern": "random", "target_notes": 32, "variants": {
+	{"id": 11, "title_key": "level_9_title", "subtitle_key": "level_9_subtitle", "spawn_interval": 0.44, "speed_multiplier": 1.55, "long_every": 1, "double_every": 3, "bomb_every": 5, "note_pattern": "random", "target_notes": 32, "variants": {
 		"Easy": {"spawn_interval": 0.54, "speed_multiplier": 1.35, "long_every": 2, "double_every": 0, "bomb_every": 0, "note_pattern": "straight", "target_notes": 30},
 		"Normal": {"spawn_interval": 0.44, "speed_multiplier": 1.55, "long_every": 1, "double_every": 3, "bomb_every": 5, "note_pattern": "random", "target_notes": 32},
 		"Hard": {"spawn_interval": 0.36, "speed_multiplier": 1.75, "long_every": 1, "double_every": 3, "bomb_every": 4, "note_pattern": "random", "target_notes": 34}
 	}},
-	{"id": 10, "title_key": "level_10_title", "subtitle_key": "level_10_subtitle", "spawn_interval": 0.40, "speed_multiplier": 1.70, "long_every": 1, "double_every": 3, "bomb_every": 4, "note_pattern": "random", "target_notes": 36, "variants": {
+	{"id": 12, "title_key": "level_10_title", "subtitle_key": "level_10_subtitle", "spawn_interval": 0.40, "speed_multiplier": 1.70, "long_every": 1, "double_every": 3, "bomb_every": 4, "note_pattern": "random", "target_notes": 36, "variants": {
 		"Easy": {"spawn_interval": 0.50, "speed_multiplier": 1.50, "long_every": 2, "double_every": 0, "bomb_every": 0, "note_pattern": "straight", "target_notes": 34},
 		"Normal": {"spawn_interval": 0.40, "speed_multiplier": 1.70, "long_every": 1, "double_every": 3, "bomb_every": 4, "note_pattern": "random", "target_notes": 36},
 		"Hard": {"spawn_interval": 0.32, "speed_multiplier": 1.90, "long_every": 1, "double_every": 2, "bomb_every": 3, "note_pattern": "random", "target_notes": 38}
