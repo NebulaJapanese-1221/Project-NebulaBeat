@@ -46,7 +46,7 @@ layout_mode = 2
 
 [node name="ScrollContainer" type="ScrollContainer" parent="CenterContainer/SettingsPanel" unique_id=1820911887]
 layout_mode = 2
-horizontal_scroll_mode = 0
+horizontal_scroll_mode = 1
 vertical_scroll_mode = 1
 follow_focus = true
 
