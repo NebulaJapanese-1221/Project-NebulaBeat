@@ -85,17 +85,25 @@ Adds three new ways to play on top of the existing note/beat-clock/core-health e
 - **Time Attack — Rush** — A fixed 75-second timer with a rising speed ramp as time elapses. Spawning is endless until the clock hits zero, then the chart clears with a **TIME UP** title. The HUD shows time remaining instead of a beat target.
 - **Precision — One-Hit** — Only `PERFECT` slices count. Any `GOOD` or `MISS` is treated as a miss and drains core health, so a single mistake is punishing.
 - **Gamemode plumbing** — `LevelState` gains a `GAMEMODES` table plus `selected_gamemode` / `select_gamemode()` / `gamemode_data_for()`; `get_level_data()` returns the active gamemode's data, and `select_builtin` / `select_custom` clear it. `nebula_beat.gd` reads `mode` / `rush_duration`, branches spawning, scoring, and completion per mode, and skips record/replay persistence for gamemode runs.
-- **Level-select UI** — New **GAMEMODES** row with Zen / Rush / Precision buttons wired to `LevelState.select_gamemode()`.
+- **Level-select UI** — New **GAMEMODES** row with Zen / Rush / Precision buttons wired to `LevelState.select_gamemode()`. Buttons now show each mode's best score and max combo.
 - **Localization** — Added gamemode titles/subtitles and `time_up` strings (English).
+- **Gamemode records** — Per-mode best score/combo persisted via `SaveManager.record_gamemode()`; gamemode runs no longer save replays or stars.
+- **Per-mode results screen** — Zen shows max combo, Rush shows time survived + score, Precision shows perfect-only accuracy.
+- **Per-mode how-to-play hint** — Each gamemode's subtitle appears as an intro overlay for the first 7 seconds.
+- **Note variety** — Added double-notes (`double_every`), zig-zag / spiral / random movement patterns (`note_pattern`), and bomb notes (`bomb_every`) that deal 30 core damage if sliced or if they reach the core. Enabled on levels 6–10 (Hard/Normal) and Precision mode.
+- **Mode-specific achievements** — `Zen Master` (500x combo in Zen), `Rush Hour` (90k in Rush), `Flawless` (no misses in Precision).
+- **Settings tuning** — New sliders: Rush Duration (30–180s), Precision Leniency (0–2, widens the PERFECT window), Touch Sensitivity (0.5–3, adjusts drag threshold).
+- **Accessibility** — Colorblind-safe note palette and screen-shake toggle confirmed wired across notes, bombs, and telegraphs.
+- **Bug fix** — Removed broken `MenuBack.ogg` ext_resource (invalid `uid://wswnh`) from `levels_menu.tscn`.
 - **Version bump** — Version string raised to `v0.0.1 Development Build 6`.
 
 ---
 
 ## Looking Ahead
 
-- Per-gamemode leaderboards and ghost replays (Zen/Rush/Precision runs are currently unranked and not saved).
+- Per-gamemode leaderboards and ghost replays (gamemode runs save best score/combo but not full replays).
 - More gamemodes (e.g., a dedicated boss endurance chart, mirror/no-telegraph variants).
-- Gamemode-specific calibration and difficulty tuning (Rush speed curve, Precision leniency).
+- Expand note variety further (e.g., moving zig-zag emitters, multi-hit chains).
 - Local/global online leaderboards (still a placeholder).
 - Expand the level roster and replay features.
 - Further gamepad polish (e.g., rebinding `pause` consistently across the pause overlay).
