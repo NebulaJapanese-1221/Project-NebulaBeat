@@ -95,7 +95,7 @@ Adds three new ways to play on top of the existing note/beat-clock/core-health e
 - **Mode-specific achievements** — `Zen Master` (500x combo in Zen), `Rush Hour` (90k in Rush), `Flawless` (no misses in Precision).
 - **Settings tuning** — New sliders: Rush Duration (30–180s), Precision Leniency (0–2, widens the PERFECT window), Touch Sensitivity (0.5–3, adjusts drag threshold).
 - **Accessibility** — Colorblind-safe note palette and screen-shake toggle confirmed wired across notes, bombs, and telegraphs.
-- **Bug fix** — Removed broken `MenuBack.ogg` ext_resource (invalid `uid://wswnh`) from `levels_menu.tscn`.
+- **Bug fixes** — Removed broken `MenuBack.ogg` ext_resource (invalid `uid://wswnh`) from `levels_menu.tscn`; fixed the settings menu being off-center (enabled horizontal scroll AUTO so the panel stays centered) and made tall content scroll vertically; added a dedicated `KenneyLabel` so the Kenney.nl credit shows in the about/credits menu (it was being overwritten by the `about_body` localization string).
 - **Version bump** — Version string raised to `v0.0.1 Development Build 6`.
 
 ---
