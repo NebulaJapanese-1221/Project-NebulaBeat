@@ -90,7 +90,8 @@ Adds three new ways to play on top of the existing note/beat-clock/core-health e
 - **Gamemode records** — Per-mode best score/combo persisted via `SaveManager.record_gamemode()`; gamemode runs no longer save replays or stars.
 - **Per-mode results screen** — Zen shows max combo, Rush shows time survived + score, Precision shows perfect-only accuracy.
 - **Per-mode how-to-play hint** — Each gamemode's subtitle appears as an intro overlay for the first 7 seconds.
-- **Note variety** — Added double-notes (`double_every`), zig-zag / spiral / random movement patterns (`note_pattern`), and bomb notes (`bomb_every`) that deal 30 core damage if sliced or if they reach the core. Enabled on levels 6–10 (Hard/Normal) and Precision mode.
+- **Note variety** — Added double-notes (`double_every`), zig-zag / spiral / random movement patterns (`note_pattern`), and bomb notes (`bomb_every`) that deal 30 core damage if sliced or if they reach the core. Enabled on levels 8–12 (Hard/Normal) and Precision mode.
+- **Tutorials** — Added Tutorial 04 (Double Notes) and Tutorial 05 (Bomb Notes) to teach the new mechanics; expanded the roster to 12 levels (5 tutorials + 7 main). Tutorial hints now display for 10s (vs 7s) for more reading time. Added EN/FR/JA localization.
 - **Mode-specific achievements** — `Zen Master` (500x combo in Zen), `Rush Hour` (90k in Rush), `Flawless` (no misses in Precision).
 - **Settings tuning** — New sliders: Rush Duration (30–180s), Precision Leniency (0–2, widens the PERFECT window), Touch Sensitivity (0.5–3, adjusts drag threshold).
 - **Accessibility** — Colorblind-safe note palette and screen-shake toggle confirmed wired across notes, bombs, and telegraphs.
