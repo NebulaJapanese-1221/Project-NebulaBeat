@@ -38,6 +38,9 @@ const CONTENT_PATH: String = "CenterContainer/SettingsPanel/ScrollContainer/Sett
 @onready var _practice_mode_toggle: CheckButton = get_node_or_null(CONTENT_PATH + "/GameplayGroup/PracticeModeToggle")
 @onready var _calibration_button: Button = get_node_or_null(CONTENT_PATH + "/GameplayGroup/CalibrationButton")
 @onready var _input_rebinding_button: Button = get_node_or_null(CONTENT_PATH + "/GameplayGroup/InputRebindingButton")
+@onready var _rush_duration_slider: HSlider = get_node_or_null(CONTENT_PATH + "/GameplayGroup/RushDurationSlider")
+@onready var _precision_leniency_slider: HSlider = get_node_or_null(CONTENT_PATH + "/GameplayGroup/PrecisionLeniencySlider")
+@onready var _touch_sensitivity_slider: HSlider = get_node_or_null(CONTENT_PATH + "/GameplayGroup/TouchSensitivitySlider")
 @onready var _reset_settings_button: Button = get_node_or_null(CONTENT_PATH + "/ResetSettingsButton")
 @onready var _language_label: Label = get_node_or_null(CONTENT_PATH + "/LanguageLabel")
 @onready var _language_option: OptionButton = get_node_or_null(CONTENT_PATH + "/LanguageOption")
@@ -64,6 +67,9 @@ func _ready() -> void:
 	_setup_slider(_note_speed_slider, "note_speed", _on_note_speed_changed)
 	_setup_slider(_screen_shake_slider, "screen_shake", _on_screen_shake_changed)
 	_setup_slider(_hit_flash_slider, "hit_flash", _on_hit_flash_changed)
+	_setup_slider(_rush_duration_slider, "rush_duration", _on_rush_duration_changed)
+	_setup_slider(_precision_leniency_slider, "precision_leniency", _on_precision_leniency_changed)
+	_setup_slider(_touch_sensitivity_slider, "touch_sensitivity", _on_touch_sensitivity_changed)
 	_update_timing_offset_label()
 	_setup_toggle(_beat_guide_toggle, "beat_guides", _on_beat_guides_toggled, true)
 	_setup_toggle(_practice_mode_toggle, "practice_mode", _on_practice_mode_toggled, false)
@@ -85,7 +91,7 @@ func _order_content() -> void:
 	var order: Array[String] = [
 		"SettingsTitle", "AudioSection", "AudioGroup", "DisplaySection", "DisplayGroup",
 		"GameplaySection", "GameplayGroup", "AccessibilitySection", "AccessibilityGroup",
-		"LanguageLabel", "LanguageOption", "CalibrationButton", "InputRebindingButton", "NoteSpeedSlider", "ScreenShakeSlider", "HitFlashSlider", "ResetSettingsButton", "BackButton"
+		"LanguageLabel", "LanguageOption", "CalibrationButton", "InputRebindingButton", "NoteSpeedSlider", "ScreenShakeSlider", "HitFlashSlider", "RushDurationSlider", "PrecisionLeniencySlider", "TouchSensitivitySlider", "ResetSettingsButton", "BackButton"
 	]
 	for child_name: String in order:
 		var child: Node = _content.get_node_or_null(child_name)
@@ -136,6 +142,9 @@ func _apply_localized_text() -> void:
 	_set_label_text(CONTENT_PATH + "/GameplayGroup/NoteSpeedLabel", "note_speed")
 	_set_label_text(CONTENT_PATH + "/GameplayGroup/ScreenShakeLabel", "screen_shake")
 	_set_label_text(CONTENT_PATH + "/GameplayGroup/HitFlashLabel", "hit_flash")
+	_set_label_text(CONTENT_PATH + "/GameplayGroup/RushDurationLabel", "rush_duration")
+	_set_label_text(CONTENT_PATH + "/GameplayGroup/PrecisionLeniencyLabel", "precision_leniency")
+	_set_label_text(CONTENT_PATH + "/GameplayGroup/TouchSensitivityLabel", "touch_sensitivity")
 	_set_button_text(CONTENT_PATH + "/ResetSettingsButton", "reset_settings")
 	_set_button_text(CONTENT_PATH + "/BackButton", "back")
 	_update_timing_offset_label()
@@ -265,6 +274,18 @@ func _on_hit_flash_changed(value: float) -> void:
 	_set_saved("hit_flash", value)
 
 
+func _on_rush_duration_changed(value: float) -> void:
+	_set_saved("rush_duration", value)
+
+
+func _on_precision_leniency_changed(value: float) -> void:
+	_set_saved("precision_leniency", value)
+
+
+func _on_touch_sensitivity_changed(value: float) -> void:
+	_set_saved("touch_sensitivity", value)
+
+
 func _open_calibration() -> void:
 	ScreenTransition.transition_to(CALIBRATION_PATH)
 
@@ -296,6 +317,12 @@ func _reset_settings() -> void:
 		_screen_shake_slider.value = 1.0
 	if _hit_flash_slider != null:
 		_hit_flash_slider.value = 1.0
+	if _rush_duration_slider != null:
+		_rush_duration_slider.value = 75.0
+	if _precision_leniency_slider != null:
+		_precision_leniency_slider.value = 0.0
+	if _touch_sensitivity_slider != null:
+		_touch_sensitivity_slider.value = 1.0
 	if _beat_guide_toggle != null:
 		_beat_guide_toggle.button_pressed = true
 	if _practice_mode_toggle != null:
@@ -311,6 +338,9 @@ func _reset_settings() -> void:
 	_on_note_speed_changed(1.0)
 	_on_screen_shake_changed(1.0)
 	_on_hit_flash_changed(1.0)
+	_on_rush_duration_changed(75.0)
+	_on_precision_leniency_changed(0.0)
+	_on_touch_sensitivity_changed(1.0)
 	_on_beat_guides_toggled(true)
 	_on_practice_mode_toggled(false)
 

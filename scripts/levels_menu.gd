@@ -54,12 +54,15 @@ func _ready() -> void:
 	var zen_button: Button = get_node_or_null("CenterContainer/VBox/ZenButton")
 	if zen_button != null:
 		zen_button.pressed.connect(_open_gamemode.bind("zen"))
+		_apply_gamemode_record(zen_button, "zen", "gamemode_zen_title")
 	var rush_button: Button = get_node_or_null("CenterContainer/VBox/RushButton")
 	if rush_button != null:
 		rush_button.pressed.connect(_open_gamemode.bind("rush"))
+		_apply_gamemode_record(rush_button, "rush", "gamemode_rush_title")
 	var precision_button: Button = get_node_or_null("CenterContainer/VBox/PrecisionButton")
 	if precision_button != null:
 		precision_button.pressed.connect(_open_gamemode.bind("precision"))
+		_apply_gamemode_record(precision_button, "precision", "gamemode_precision_title")
 	var downloader_button: Button = get_node_or_null("CenterContainer/VBox/DownloaderButton")
 	if downloader_button != null:
 		downloader_button.pressed.connect(_open_downloader)
@@ -138,6 +141,15 @@ func refresh_localization() -> void:
 			else:
 				suffix = "  •  " + Localization.text("locked")
 			button.text = "%02d  %s%s" % [level_id, String(level_data["title"]), suffix]
+	var zen_button: Button = get_node_or_null("CenterContainer/VBox/ZenButton")
+	if zen_button != null:
+		_apply_gamemode_record(zen_button, "zen", "gamemode_zen_title")
+	var rush_button: Button = get_node_or_null("CenterContainer/VBox/RushButton")
+	if rush_button != null:
+		_apply_gamemode_record(rush_button, "rush", "gamemode_rush_title")
+	var precision_button: Button = get_node_or_null("CenterContainer/VBox/PrecisionButton")
+	if precision_button != null:
+		_apply_gamemode_record(precision_button, "precision", "gamemode_precision_title")
 	if _scores_panel != null and _scores_panel.visible:
 		_populate_scores()
 
@@ -228,6 +240,20 @@ func _open_level(level_id: int) -> void:
 func _open_gamemode(mode_id: String) -> void:
 	LevelState.select_gamemode(mode_id)
 	ScreenTransition.transition_to(GAMEPLAY_PATH)
+
+
+func _apply_gamemode_record(button: Button, mode_id: String, title_key: String) -> void:
+	var profile: Node = get_tree().root.get_node_or_null("SaveManager")
+	var record: Dictionary = {}
+	if profile != null:
+		record = profile.call("get_gamemode_record", mode_id)
+	var suffix: String = ""
+	if not record.is_empty():
+		var best_score: int = int(record.get("score", 0))
+		var best_combo: int = int(record.get("combo", 0))
+		if best_score > 0 or best_combo > 0:
+			suffix = "  %06d  x%d" % [best_score, best_combo]
+	button.text = Localization.text(title_key) + suffix
 
 
 func _open_editor() -> void:

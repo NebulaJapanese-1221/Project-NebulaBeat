@@ -23,11 +23,14 @@ class Note extends RefCounted:
 	var position: Vector2 = Vector2.ZERO
 	var speed: float = 100.0
 	var is_long: bool = false
+	var is_bomb: bool = false
+	var pattern: String = "straight"
 	var hits_remaining: int = 1
 	var last_sliced_stroke: int = -1
 	var hue: float = 0.55
 	var phase: float = 0.0
 	var spawn_beat: int = 0
+	var base_angle: float = 0.0
 	var trail: Array[Vector2] = []
 
 
@@ -47,6 +50,7 @@ class SlashTrail extends RefCounted:
 class Telegraph extends RefCounted:
 	var position: Vector2 = Vector2.ZERO
 	var is_long: bool = false
+	var is_bomb: bool = false
 	var hue: float = 0.55
 	var life: float = 0.45
 	var maximum_life: float = 0.45
@@ -81,7 +85,10 @@ const ACHIEVEMENTS: Dictionary = {
 	"perfect_run": {"key": "perfect_run", "name": "Perfect Run", "desc": "Complete a level with no misses.", "type": "perfect_level", "threshold": 1},
 	"combo_master": {"key": "combo_master", "name": "Combo Master", "desc": "Reach a 100x combo.", "type": "max_combo", "threshold": 100},
 	"three_star_all": {"key": "three_star_all", "name": "Three-Star All", "desc": "Earn 3 stars on every built-in level.", "type": "three_star_all", "threshold": 1},
-	"centurion": {"key": "centurion", "name": "Centurion", "desc": "Score 100,000 points in a single level.", "type": "score", "threshold": 100000}
+	"centurion": {"key": "centurion", "name": "Centurion", "desc": "Score 100,000 points in a single level.", "type": "score", "threshold": 100000},
+	"zen_500": {"key": "zen_500", "name": "Zen Master", "desc": "Reach a 500x combo in Zen mode.", "type": "zen_combo", "threshold": 500},
+	"rush_90k": {"key": "rush_90k", "name": "Rush Hour", "desc": "Score 90,000 points in Time Attack Rush.", "type": "rush_score", "threshold": 90000},
+	"precision_flawless": {"key": "precision_flawless", "name": "Flawless", "desc": "Clear Precision mode with no misses.", "type": "precision_flawless", "threshold": 1}
 }
 
 var _notes: Array[Note] = []
@@ -113,6 +120,7 @@ var _target_notes: int = 12
 var _beat_interval: float = 0.75
 var _mode: String = ""
 var _rush_duration: float = 75.0
+var _gamemode_hint: String = ""
 var _spawn_countdown: float = 0.0
 var _perfect_count: int = 0
 var _good_count: int = 0
@@ -134,6 +142,8 @@ var _timing_offset_seconds: float = 0.0
 var _beat_guides: bool = true
 var _practice_mode: bool = false
 var _note_speed: float = 1.0
+var _touch_sensitivity: float = 1.0
+var _precision_leniency: float = 0.0
 var _screen_shake_intensity: float = 1.0
 var _hit_flash_intensity: float = 1.0
 var _gamepad_cursor: Vector2 = Vector2.ZERO
@@ -164,6 +174,8 @@ func _ready() -> void:
 	_beat_interval = maxf(float(_level_data.get("spawn_interval", 0.78)), 0.35)
 	_mode = String(_level_data.get("mode", ""))
 	_rush_duration = maxf(float(_level_data.get("rush_duration", 75.0)), 10.0)
+	if not _mode.is_empty():
+		_gamemode_hint = String(_level_data.get("subtitle", ""))
 	_spawn_countdown = _beat_interval
 	_reduced_motion = bool(_profile_value("reduced_motion", false))
 	_haptics = bool(_profile_value("haptics", true))
@@ -174,6 +186,8 @@ func _ready() -> void:
 	if _mode == "zen" and bool(_level_data.get("practice", false)):
 		_practice_mode = true
 	_note_speed = clampf(float(_profile_value("note_speed", 1.0)), 0.5, 2.0)
+	_touch_sensitivity = clampf(float(_profile_value("touch_sensitivity", 1.0)), 0.5, 3.0)
+	_precision_leniency = clampf(float(_profile_value("precision_leniency", 0.0)), 0.0, 2.0)
 	_screen_shake_intensity = clampf(float(_profile_value("screen_shake", 1.0)), 0.0, 1.0)
 	_hit_flash_intensity = clampf(float(_profile_value("hit_flash", 1.0)), 0.0, 1.0)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -278,6 +292,7 @@ func _create_telegraph(beat_index: int) -> void:
 	var angle: float = fmod(float(beat_index) * 2.399963 + float(beat_index) * _beat_interval * 0.23, TAU)
 	telegraph.position = _core_position() + Vector2(cos(angle), sin(angle)) * _spawn_radius()
 	telegraph.is_long = _is_long_note(beat_index)
+	telegraph.is_bomb = _is_bomb_note(beat_index)
 	telegraph.hue = fmod(0.52 + float(beat_index % 4) * 0.095, 1.0)
 	telegraph.life = TELEGRAPH_LEAD
 	telegraph.maximum_life = TELEGRAPH_LEAD
@@ -285,20 +300,51 @@ func _create_telegraph(beat_index: int) -> void:
 
 
 func _spawn_note(beat_index: int) -> void:
-	var note: Note = Note.new()
-	var angle: float = fmod(float(beat_index) * 2.399963 + float(beat_index) * _beat_interval * 0.23, TAU)
-	note.position = _core_position() + Vector2(cos(angle), sin(angle)) * _spawn_radius()
 	var speed_multiplier: float = float(_level_data.get("speed_multiplier", 1.0))
 	if _mode == "rush":
 		var progress: float = clampf(_elapsed / _rush_duration, 0.0, 1.0)
 		speed_multiplier *= lerpf(1.0, 1.5, progress)
-	note.speed = (98.0 + minf(_elapsed * 3.8, 100.0)) * speed_multiplier * _note_speed
-	note.is_long = _is_long_note(beat_index)
-	note.hits_remaining = LONG_NOTE_HITS if note.is_long else 1
-	note.hue = fmod(0.52 + float(beat_index % 4) * 0.095, 1.0)
-	note.spawn_beat = beat_index
-	_notes.append(note)
+	var base_speed: float = (98.0 + minf(_elapsed * 3.8, 100.0)) * speed_multiplier * _note_speed
+	var is_double: bool = _is_double_note(beat_index)
+	var count: int = 2 if is_double else 1
+	for offset: int in range(count):
+		var note: Note = Note.new()
+		var angle: float = fmod(float(beat_index) * 2.399963 + float(beat_index) * _beat_interval * 0.23 + float(offset) * PI, TAU)
+		note.position = _core_position() + Vector2(cos(angle), sin(angle)) * _spawn_radius()
+		note.speed = base_speed
+		note.is_long = _is_long_note(beat_index) and offset == 0
+		note.is_bomb = _is_bomb_note(beat_index)
+		note.pattern = _pattern_for(beat_index)
+		note.base_angle = angle
+		note.hits_remaining = LONG_NOTE_HITS if note.is_long else 1
+		note.hue = fmod(0.52 + float(beat_index % 4) * 0.095, 1.0)
+		note.spawn_beat = beat_index
+		_notes.append(note)
 	_spawn_index += 1
+
+
+func _is_double_note(note_index: int) -> bool:
+	if LevelState.selected_level_id == 0:
+		return false
+	var double_every: int = int(_level_data.get("double_every", 0))
+	return double_every > 0 and note_index > 0 and note_index % double_every == 0
+
+
+func _is_bomb_note(note_index: int) -> bool:
+	if LevelState.selected_level_id == 0:
+		return false
+	var bomb_every: int = int(_level_data.get("bomb_every", 0))
+	return bomb_every > 0 and note_index > 0 and note_index % bomb_every == 0
+
+
+func _pattern_for(note_index: int) -> String:
+	if LevelState.selected_level_id == 0:
+		return "straight"
+	var pattern: String = String(_level_data.get("note_pattern", "straight"))
+	if pattern == "random" and note_index > 0:
+		var options: Array[String] = ["straight", "zigzag", "spiral"]
+		return options[note_index % options.size()]
+	return pattern
 
 
 func _is_long_note(note_index: int) -> bool:
@@ -324,7 +370,16 @@ func _update_notes(delta: float) -> void:
 		var distance_to_core: float = note.position.distance_to(core_position)
 		var proximity: float = clampf(1.0 - distance_to_core / start_distance, 0.0, 1.0)
 		var travel_speed: float = note.speed * (1.0 + proximity * 1.9)
-		note.position = note.position.move_toward(core_position, travel_speed * delta)
+		if note.pattern == "zigzag":
+			var wobble: float = sin(note.phase * 3.0) * 40.0 * proximity
+			var side: Vector2 = Vector2(-(core_position - note.position).normalized().y, (core_position - note.position).normalized().x)
+			note.position = note.position.move_toward(core_position, travel_speed * delta) + side * wobble * delta
+		elif note.pattern == "spiral":
+			var spiral_angle: float = note.phase * 2.0
+			var tangent: Vector2 = Vector2(cos(spiral_angle), sin(spiral_angle))
+			note.position = note.position.move_toward(core_position, travel_speed * delta) + tangent * travel_speed * 0.6 * delta
+		else:
+			note.position = note.position.move_toward(core_position, travel_speed * delta)
 		note.phase += delta * (2.0 + proximity * 5.0)
 		if proximity > 0.5:
 			note.trail.append(note.position)
@@ -337,8 +392,9 @@ func _update_notes(delta: float) -> void:
 			trail.maximum_life = 0.12
 			_note_trails.append(trail)
 		if note.position.distance_to(core_position) <= CORE_RADIUS + 8.0:
+			var damage: int = 30 if note.is_bomb else (12 if note.is_long else 7)
 			if not _practice_mode:
-				_core_health = maxi(_core_health - (12 if note.is_long else 7), 0)
+				_core_health = maxi(_core_health - damage, 0)
 			_combo = 0
 			_combo_pulse = 0.0
 			_miss_count += 1
@@ -463,7 +519,8 @@ func _handle_press(position: Vector2) -> void:
 
 
 func _handle_drag(position: Vector2) -> void:
-	if position.distance_to(_last_drag_position) >= 4.0:
+	var threshold: float = 4.0 / _touch_sensitivity
+	if position.distance_to(_last_drag_position) >= threshold:
 		_slice_between(_last_drag_position, position)
 		_last_drag_position = position
 
@@ -480,6 +537,21 @@ func _slice_between(start: Vector2, finish: Vector2) -> void:
 		if not _slice_hits_note(note, start, finish):
 			continue
 		if note.is_long and note.last_sliced_stroke == _drag_stroke_id:
+			continue
+		if note.is_bomb:
+			# Slicing a bomb detonates it: heavy core damage, no score.
+			if not _practice_mode:
+				_core_health = maxi(_core_health - 30, 0)
+			_combo = 0
+			_combo_pulse = 0.0
+			_miss_count += 1
+			_show_grade(Localization.text("miss"), Color(1.0, 0.32, 0.48))
+			_show_score_pop(0, note.position, Color(1.0, 0.32, 0.48), "BOMB!")
+			_core_impact(note.position)
+			_slice_burst(note.position, Color(1.0, 0.4, 0.2), 24)
+			_notes.remove_at(index)
+			if not _practice_mode and _core_health <= 0:
+				_game_over = true
 			continue
 		if note.is_long:
 			note.last_sliced_stroke = _drag_stroke_id
@@ -552,7 +624,8 @@ func _slice_hits_note(note: Note, start: Vector2, finish: Vector2) -> bool:
 func _grade_current_slice() -> String:
 	var beat_phase: float = fmod(_beat_clock + _timing_offset_seconds, _beat_interval)
 	var timing_error: float = minf(beat_phase, _beat_interval - beat_phase)
-	if timing_error <= PERFECT_WINDOW:
+	var perfect_window: float = PERFECT_WINDOW + _precision_leniency * 0.03
+	if timing_error <= perfect_window:
 		_perfect_count += 1
 		_show_grade(Localization.text("perfect"), Color(0.82, 1.0, 0.96))
 		return Localization.text("perfect")
@@ -741,6 +814,11 @@ func _finish_level() -> void:
 		_start_replay_recording() # ensure recorder state is consistent if never started
 		_stop_replay_recording()
 		_save_replay()
+	else:
+		# Gamemodes persist only their best score/combo, not replays or stars.
+		var profile: Node = get_tree().root.get_node_or_null("SaveManager")
+		if profile != null:
+			profile.call("record_gamemode", _mode, _score, _max_combo)
 	_check_achievements()
 	_vibrate(42)
 
@@ -779,6 +857,14 @@ func _check_achievements() -> void:
 			break
 	if all_three_star:
 		_unlock_achievement("three_star_all")
+
+	# Mode-specific achievements.
+	if _mode == "zen" and _max_combo >= 500:
+		_unlock_achievement("zen_500")
+	if _mode == "rush" and _score >= 90000:
+		_unlock_achievement("rush_90k")
+	if _mode == "precision" and _miss_count == 0 and _spawn_index > 0:
+		_unlock_achievement("precision_flawless")
 
 
 func _soft_restart() -> void:
@@ -935,7 +1021,11 @@ func _draw_telegraphs() -> void:
 		var alpha: float = clampf(1.0 - telegraph.life / telegraph.maximum_life, 0.0, 1.0) * 0.62
 		var color: Color = Color.from_hsv(telegraph.hue, 0.48, 1.0, alpha)
 		var hdr_color: Color = Color(color.r * telegraph_glow_intensity, color.g * telegraph_glow_intensity, color.b * telegraph_glow_intensity, alpha)
-		if telegraph.is_long:
+		if telegraph.is_bomb:
+			var bomb_alpha: float = alpha
+			draw_arc(telegraph.position, NOTE_RADIUS + 12.0, 0.0, TAU, 24, Color(1.0, 0.3, 0.15, bomb_alpha), 3.0, true)
+			draw_circle(telegraph.position, 6.0, Color(1.0, 0.4, 0.2, bomb_alpha))
+		elif telegraph.is_long:
 			draw_rect(Rect2(telegraph.position - Vector2(45.0, 11.0), Vector2(90.0, 22.0)), hdr_color, false, 2.0)
 		else:
 			draw_arc(telegraph.position, NOTE_RADIUS + 12.0, 0.0, TAU, 24, hdr_color, 2.0, true)
@@ -950,7 +1040,20 @@ func _draw_notes(center: Vector2) -> void:
 		var note_color: Color = Color.from_hsv(note.hue, 0.72, 1.0)
 		var outline_color: Color = Color.from_hsv(note.hue, 0.35, 1.0, 0.45)
 		var hdr_note_color: Color = Color(note_color.r * note_glow_intensity, note_color.g * note_glow_intensity, note_color.b * note_glow_intensity, note_color.a)
-		if note.is_long:
+		if note.is_bomb:
+			var radius: float = NOTE_RADIUS * pulse
+			var bomb_color: Color = Color(1.0, 0.35, 0.15)
+			var hdr_bomb: Color = Color(bomb_color.r * note_glow_intensity, bomb_color.g * note_glow_intensity, bomb_color.b * note_glow_intensity, 1.0)
+			var spikes: PackedVector2Array = PackedVector2Array()
+			for spike_index: int in range(12):
+				var spike_angle: float = TAU * float(spike_index) / 12.0 + note.phase
+				var spike_r: float = radius * (1.3 if spike_index % 2 == 0 else 0.7)
+				spikes.append(note.position + Vector2(cos(spike_angle), sin(spike_angle)) * spike_r)
+			draw_colored_polygon(spikes, hdr_bomb)
+			draw_polyline(spikes + PackedVector2Array([spikes[0]]), Color.WHITE, 2.5, true)
+			draw_circle(note.position, radius * 0.45, Color(0.03, 0.08, 0.16, 0.9))
+			draw_circle(note.position, radius * 0.2, Color(1.0, 0.8, 0.2))
+		elif note.is_long:
 			var half_length: float = 58.0
 			var half_width: float = 15.0
 			var long_points: PackedVector2Array = PackedVector2Array([note.position - side_direction * half_length - approach_direction * half_width, note.position + side_direction * half_length - approach_direction * half_width, note.position + side_direction * half_length + approach_direction * half_width, note.position - side_direction * half_length + approach_direction * half_width])
@@ -1153,6 +1256,8 @@ func _draw_hud(viewport_size: Vector2) -> void:
 		var prompt: String = Localization.text(prompt_key) % LONG_NOTE_HITS
 		if bool(_level_data.get("tutorial", false)):
 			prompt = String(_level_data.get("tutorial_hint", prompt))
+		elif not _gamemode_hint.is_empty():
+			prompt = _gamemode_hint
 		var prompt_width: float = font.get_string_size(prompt, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 17).x
 		draw_string(font, Vector2((viewport_size.x - prompt_width) * 0.5, viewport_size.y - 32.0), prompt, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 17, Color(0.68, 0.84, 1.0, 0.88))
 	if _game_over:
@@ -1176,9 +1281,22 @@ func _draw_hud(viewport_size: Vector2) -> void:
 		var grade: String = _calculate_grade()
 		var total_attempts: int = _perfect_count + _good_count + _miss_count
 		var accuracy: int = 0 if total_attempts <= 0 else int(float(_perfect_count + _good_count) / float(total_attempts) * 100.0)
-		var result_detail: String = "%s %06d  â€¢  %s %s  â€¢  %s %d%%  â€¢  %s %d  %s %d  %s %d\n%s" % [Localization.text("score"), _score, Localization.text("grade"), grade, Localization.text("accuracy"), accuracy, Localization.text("perfect"), _perfect_count, Localization.text("good"), _good_count, Localization.text("miss"), _miss_count, Localization.text("tap_return")]
-		var clear_title: String = Localization.text("time_up") if _mode == "rush" else Localization.text("level_clear")
-		_draw_result_overlay(viewport_size, font, clear_title + "  " + "â˜…".repeat(stars) + "â˜†".repeat(3 - stars) + "  " + "GRADE: " + grade, Color(0.72, 1.0, 0.9), result_detail)
+		var result_detail: String
+		var clear_title: String
+		if _mode == "zen":
+			clear_title = Localization.text("level_clear")
+			result_detail = "%s %06d  â€¢  %s x%d  â€¢  %s %d%%  â€¢  %s %d  %s %d  %s %d\n%s" % [Localization.text("score"), _score, Localization.text("max_combo"), _max_combo, Localization.text("accuracy"), accuracy, Localization.text("perfect"), _perfect_count, Localization.text("good"), _good_count, Localization.text("miss"), _miss_count, Localization.text("tap_return")]
+		elif _mode == "rush":
+			clear_title = Localization.text("time_up")
+			result_detail = "%s %06d  â€¢  %s %ds  â€¢  %s x%d  â€¢  %s %d%%\n%s" % [Localization.text("score"), _score, Localization.text("time_survived"), int(_elapsed), Localization.text("max_combo"), _max_combo, Localization.text("accuracy"), accuracy, Localization.text("tap_return")]
+		elif _mode == "precision":
+			clear_title = Localization.text("level_clear")
+			result_detail = "%s %06d  â€¢  %s %d%%  â€¢  %s %d  %s %d\n%s" % [Localization.text("score"), _score, Localization.text("accuracy"), accuracy, Localization.text("perfect"), _perfect_count, Localization.text("miss"), _miss_count, Localization.text("tap_return")]
+		else:
+			clear_title = Localization.text("level_clear")
+			result_detail = "%s %06d  â€¢  %s %s  â€¢  %s %d%%  â€¢  %s %d  %s %d  %s %d\n%s" % [Localization.text("score"), _score, Localization.text("grade"), grade, Localization.text("accuracy"), accuracy, Localization.text("perfect"), _perfect_count, Localization.text("good"), _good_count, Localization.text("miss"), _miss_count, Localization.text("tap_return")]
+		var star_str: String = "" if not _mode.is_empty() else "  " + "â˜…".repeat(stars) + "â˜†".repeat(3 - stars)
+		_draw_result_overlay(viewport_size, font, clear_title + star_str + "  GRADE: " + grade, Color(0.72, 1.0, 0.9), result_detail)
 
 
 func _draw_result_overlay(viewport_size: Vector2, font: Font, title: String, title_color: Color, detail: String) -> void:

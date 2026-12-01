@@ -118,6 +118,29 @@ func get_leaderboard(level_id: int) -> Array[Dictionary]:
 	return []
 
 
+# ── Gamemode records ─────────────────────────────────────────────────────────
+
+func gamemode_key(mode_id: String) -> String:
+	return "nebula_gamemode_%s" % mode_id
+
+
+## Record a gamemode run's best score and max combo. Keeps the higher of each.
+func record_gamemode(mode_id: String, score: int, max_combo: int) -> void:
+	var key: String = gamemode_key(mode_id)
+	var current: Dictionary = get_gamemode_record(mode_id)
+	var best_score: int = maxi(int(current.get("score", 0)), score)
+	var best_combo: int = maxi(int(current.get("combo", 0)), max_combo)
+	set_value(key, {"score": best_score, "combo": best_combo})
+	save()
+
+
+func get_gamemode_record(mode_id: String) -> Dictionary:
+	var raw: Variant = get_value(gamemode_key(mode_id), {})
+	if raw is Dictionary:
+		return raw
+	return {}
+
+
 # ── Persistence ──────────────────────────────────────────────────────────────
 
 func _path() -> String:
