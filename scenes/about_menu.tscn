@@ -89,6 +89,13 @@ text = "BACK"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="KenneyLabel" type="Label" parent="CenterContainer/AboutPanel/AboutVBox" unique_id=1893909835]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "UI art and interface sounds by Kenney.nl (CC0 1.0)."
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="CreatedByLabel" type="Label" parent="CenterContainer/AboutPanel/AboutVBox" unique_id=1893909836]
 layout_mode = 2
 text = "Created By NebulaJapanese-1221"

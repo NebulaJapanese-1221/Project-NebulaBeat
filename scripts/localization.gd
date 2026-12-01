@@ -81,6 +81,7 @@ const STRINGS: Dictionary = {
 		"about": "ABOUT",
 		"about_body": "A rhythm-defense game about protecting a living star. Slice incoming notes on the beat before they reach the core.",
 		"about_credit": "PROJECT NEBULA BEAT",
+		"about_kenney": "UI art and interface sounds by Kenney.nl (CC0 1.0).",
 		"gpl_license": "Licensed under GNU GPL v3.0 — see LICENCE for details. No warranty.",
 		"quit": "QUIT",
 		"levels": "SELECT LEVEL",

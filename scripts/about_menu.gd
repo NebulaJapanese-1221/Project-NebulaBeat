@@ -39,6 +39,7 @@ func _ready() -> void:
 func _apply_localized_text() -> void:
 	_set_label_text("CenterContainer/AboutPanel/AboutVBox/AboutTitle", "about")
 	_set_label_text("CenterContainer/AboutPanel/AboutVBox/AboutBody", "about_body")
+	_set_label_text("CenterContainer/AboutPanel/AboutVBox/KenneyLabel", "about_kenney")
 	_set_label_text("CenterContainer/AboutPanel/AboutVBox/CreatedByLabel", "about_credit")
 	if _license_label != null:
 		_license_label.text = Localization.text("gpl_license")
