@@ -101,8 +101,6 @@ Adds three new ways to play on top of the existing note/beat-clock/core-health e
 ---
 
 ## Looking Ahead
-
-- Per-gamemode leaderboards and ghost replays (gamemode runs save best score/combo but not full replays).
 - More gamemodes (e.g., a dedicated boss endurance chart, mirror/no-telegraph variants).
 - Expand note variety further (e.g., moving zig-zag emitters, multi-hit chains).
 - Local/global online leaderboards (still a placeholder).
