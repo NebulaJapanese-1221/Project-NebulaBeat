@@ -180,9 +180,9 @@ func _key_to_string(event: InputEventKey) -> String:
 		mods.append("Shift")
 	if event.meta_pressed:
 		mods.append("Meta")
-	var key_name: String = OS.get_scancode_string(event.physical_keycode)
+	var key_name: String = DisplayServer.keyboard_get_scancode_string(event.physical_keycode)
 	if key_name.is_empty():
-		key_name = OS.get_scancode_string(event.keycode)
+		key_name = DisplayServer.keyboard_get_scancode_string(event.keycode)
 	if key_name.is_empty():
 		key_name = "Key%d" % event.keycode
 	return "%s%s" % [", ".join(mods) + ("+" if not mods.is_empty() else ""), key_name]
@@ -245,7 +245,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	
 	if _waiting_for_input and _listen_timer <= 0.0:
 		# Ignore modifier-only events
-		if event is InputEventKey and event.keycode in [KEY_SHIFT, KEY_CONTROL, KEY_ALT, KEY_META, KEY_CAPSLOCK]:
+		if event is InputEventKey and event.keycode in [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META, KEY_CAPSLOCK]:
 			return
 		if event is InputEventMouseMotion:
 			return
