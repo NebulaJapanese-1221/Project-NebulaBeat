@@ -114,7 +114,7 @@ func get_leaderboard(level_id: int) -> Array[Dictionary]:
 	var key: String = leaderboard_key(level_id)
 	var raw: Variant = get_value(key, [])
 	if raw is Array:
-		return raw
+		return raw as Array[Dictionary]
 	return []
 
 
