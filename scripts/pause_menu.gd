@@ -14,11 +14,11 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-extends MenuBase
+extends CanvasLayer
 
 # Pause overlay. Esc (ui_cancel) toggles get_tree().paused; the panel is shown
 # only while paused. This layer's process_mode is ALWAYS so it keeps running
-# while the rest of the tree is frozen â€” otherwise it could pause but never
+# while the rest of the tree is frozen — otherwise it could pause but never
 # un-pause itself. Children inherit ALWAYS, so the buttons stay clickable.
 
 # res:// path of the menu scene "Quit to menu" loads. Empty quits the app.
@@ -63,6 +63,18 @@ func _apply_localized_text() -> void:
 	_set_button_text("Panel/CenterContainer/VBox/ResumeButton", "resume")
 	_set_button_text("Panel/CenterContainer/VBox/RestartButton", "restart")
 	_set_button_text("Panel/CenterContainer/VBox/QuitButton", "quit_to_menu")
+
+
+func _set_label_text(path: String, key: String) -> void:
+	var label: Label = get_node_or_null(path)
+	if label != null:
+		label.text = Localization.text(key)
+
+
+func _set_button_text(path: String, key: String) -> void:
+	var button: Button = get_node_or_null(path)
+	if button != null:
+		button.text = Localization.text(key)
 
 
 func _unhandled_input(event: InputEvent) -> void:

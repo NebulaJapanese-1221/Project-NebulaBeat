@@ -42,7 +42,7 @@ grow_vertical = 2
 
 [node name="SettingsPanel" type="PanelContainer" parent="CenterContainer" unique_id=66218902]
 custom_minimum_size = Vector2(460, 330)
-layout_mode = 2
+layout_mode = 0
 
 [node name="ScrollContainer" type="ScrollContainer" parent="CenterContainer/SettingsPanel" unique_id=1820911887]
 layout_mode = 2
